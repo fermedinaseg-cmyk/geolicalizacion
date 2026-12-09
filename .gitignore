@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 resultados*.csv
 resultados*.json
+
+# whatsapp_bot
+bot.db
+.venv/

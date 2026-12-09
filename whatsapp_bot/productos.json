@@ -1,0 +1,38 @@
+{
+  "negocio": {
+    "moneda": "USD",
+    "garantia": "7 días de garantía: si no te sirve, te devolvemos tu dinero.",
+    "medios_de_pago": "Tarjeta, PayPal y transferencia desde el link de pago.",
+    "entrega": "Recibes el ebook en PDF por este mismo WhatsApp apenas se confirma el pago."
+  },
+  "productos": [
+    {
+      "id": "ebook-finanzas",
+      "nombre": "Finanzas Personales desde Cero",
+      "precio": 12,
+      "para_quien": "Personas que sienten que el dinero no les alcanza y no saben por dónde empezar.",
+      "contenido": "Presupuesto en 30 minutos, método para salir de deudas, fondo de emergencia y primeros pasos para invertir.",
+      "beneficios": ["Sabes a dónde se va tu dinero", "Plan para salir de deudas", "Ahorro automático"],
+      "objeciones": {
+        "caro": "Cuesta menos que un almuerzo y un solo hábito del ebook suele ahorrarte esa cantidad cada mes.",
+        "no_tengo_tiempo": "Se lee en 1 hora y cada capítulo termina con una acción de 10 minutos."
+      },
+      "link_pago": "https://pago.ejemplo.com/finanzas",
+      "archivo_url": "https://archivos.ejemplo.com/finanzas.pdf"
+    },
+    {
+      "id": "ebook-instagram",
+      "nombre": "Instagram para Emprendedores",
+      "precio": 15,
+      "para_quien": "Emprendedores que publican y no consiguen clientes.",
+      "contenido": "Perfil que vende, calendario de 30 días, guiones de reels y cómo convertir DMs en ventas.",
+      "beneficios": ["Perfil optimizado", "30 días de contenido listo", "Guiones para vender por DM"],
+      "objeciones": {
+        "caro": "Una sola venta extra por lo que aprendes ya lo recupera.",
+        "ya_se_algo": "Incluye plantillas y guiones listos para copiar, no solo teoría."
+      },
+      "link_pago": "https://pago.ejemplo.com/instagram",
+      "archivo_url": "https://archivos.ejemplo.com/instagram.pdf"
+    }
+  ]
+}
