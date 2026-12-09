@@ -41,3 +41,23 @@ def firma_valida(cuerpo: bytes, cabecera: str) -> bool:
         return False
     esperada = "sha256=" + hmac.new(secreto.encode(), cuerpo, hashlib.sha256).hexdigest()
     return hmac.compare_digest(esperada, cabecera or "")
+
+
+def enviar_imagen(tel, png_bytes, caption=""):
+    """Sube el PNG a Meta y lo envía como imagen."""
+    r = requests.post(
+        f"{GRAPH}/{os.environ['WHATSAPP_PHONE_ID']}/media",
+        headers={"Authorization": f"Bearer {os.environ['WHATSAPP_TOKEN']}"},
+        data={"messaging_product": "whatsapp", "type": "image/png"},
+        files={"file": ("qr.png", png_bytes, "image/png")}, timeout=30)
+    r.raise_for_status()
+    _post({"to": tel, "type": "image", "image": {"id": r.json()["id"], "caption": caption}})
+
+
+def avisar_dueno(texto):
+    dueno = os.getenv("OWNER_PHONE")
+    if dueno:
+        try:
+            enviar_texto(dueno, texto)
+        except Exception:
+            pass

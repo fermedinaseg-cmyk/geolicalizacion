@@ -1,15 +1,15 @@
 {
   "negocio": {
-    "moneda": "USD",
+    "moneda": "BOB",
     "garantia": "7 días de garantía: si no te sirve, te devolvemos tu dinero.",
-    "medios_de_pago": "Tarjeta, PayPal y transferencia desde el link de pago.",
-    "entrega": "Recibes el ebook en PDF por este mismo WhatsApp apenas se confirma el pago."
+    "medios_de_pago": "QR bancario: se escanea desde la app de cualquier banco.",
+    "entrega": "Recibes el ebook en PDF por este mismo WhatsApp apenas se confirma el pago (1-2 minutos)."
   },
   "productos": [
     {
       "id": "ebook-finanzas",
       "nombre": "Finanzas Personales desde Cero",
-      "precio": 12,
+      "precio": 80,
       "para_quien": "Personas que sienten que el dinero no les alcanza y no saben por dónde empezar.",
       "contenido": "Presupuesto en 30 minutos, método para salir de deudas, fondo de emergencia y primeros pasos para invertir.",
       "beneficios": ["Sabes a dónde se va tu dinero", "Plan para salir de deudas", "Ahorro automático"],
@@ -23,7 +23,7 @@
     {
       "id": "ebook-instagram",
       "nombre": "Instagram para Emprendedores",
-      "precio": 15,
+      "precio": 100,
       "para_quien": "Emprendedores que publican y no consiguen clientes.",
       "contenido": "Perfil que vende, calendario de 30 días, guiones de reels y cómo convertir DMs en ventas.",
       "beneficios": ["Perfil optimizado", "30 días de contenido listo", "Guiones para vender por DM"],

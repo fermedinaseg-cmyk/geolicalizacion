@@ -6,8 +6,10 @@ Al confirmarse el pago, entrega el PDF automáticamente.
 
 ## Flujo
 1. Cliente escribe → Claude conversa (usa solo lo que hay en `productos.json`).
-2. Cliente quiere comprar → herramienta `enviar_link_de_pago` manda el link.
-3. Tu pasarela (o tú) llama a `POST /webhook/pago` → el bot envía el PDF y te avisa.
+2. Cliente quiere comprar → `generar_cobro` crea un **QR del Banco Económico** por el monto exacto
+   (con una referencia única) y lo envía como imagen.
+3. El bot consulta cada `VERIFICAR_CADA_SEG` segundos la API del banco. Al detectar el pago envía el
+   PDF y te avisa (una sola vez, aunque se consulte varias veces). Si el QR vence, avisa al cliente.
 4. Si piden humano/reembolso → `pasar_a_humano`: el bot se pausa en ese chat y te avisa.
    Para reactivarlo, escríbele al bot desde tu número: `/reanudar 57300xxxxxxx`.
 
@@ -27,14 +29,17 @@ No hay que tocar código.
    ```
 4. Despliega (Render, Railway, Fly, VPS…) con HTTPS:
    ```bash
-   gunicorn app:app --bind 0.0.0.0:$PORT
+   gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
    ```
 5. En Meta → WhatsApp → Configuración → Webhook: URL `https://TU-DOMINIO/webhook`,
    token = `WHATSAPP_VERIFY_TOKEN`, suscríbete al campo **messages**.
-6. Pagos: crea un link de pago por producto (Stripe, Mercado Pago, PayPal, Hotmart…) y pégalo
-   en `link_pago`. Configura el webhook de la pasarela (o un pequeño puente) para que haga
-   `POST /webhook/pago` con cabecera `X-Secret: <PAYMENT_WEBHOOK_SECRET>` y JSON
-   `{"telefono": "57300...", "producto_id": "ebook-finanzas"}`.
+6. Pagos con QR del banco: completa las variables `BANCO_*` del `.env` y **ajusta `banco_qr.py`**
+   (rutas, autenticación y nombres de campos) a la documentación de tu API. Es el único archivo
+   que conoce al banco. Sin `BANCO_API_URL` el bot usa el `link_pago` fijo de cada producto.
+   - Usa **un solo worker** (`gunicorn app:app --workers 1 --threads 4`) porque el verificador corre en un hilo.
+   - Si el banco puede avisar por callback: `POST /webhook/banco` con cabecera
+     `X-Secret: <PAYMENT_WEBHOOK_SECRET>` y `{"referencia": "..."}` (el bot re-consulta al banco, no confía en el cuerpo).
+   - Respaldo manual: `POST /webhook/pago` con `{"telefono": "...", "producto_id": "..."}` entrega el ebook.
 
 ## Importante
 - WhatsApp solo permite responder libremente dentro de **24 h** desde el último mensaje del cliente;

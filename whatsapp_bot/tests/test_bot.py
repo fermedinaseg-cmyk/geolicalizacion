@@ -11,7 +11,7 @@ os.environ.update(WHATSAPP_APP_SECRET="s3", WHATSAPP_VERIFY_TOKEN="tok", PAYMENT
 
 import pytest  # noqa: E402
 
-import agente, app as appmod, db, whatsapp  # noqa: E402,E401
+import agente, app as appmod, banco_qr, db, pagos, whatsapp  # noqa: E402,E401
 
 
 @pytest.fixture(autouse=True)
@@ -21,6 +21,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(whatsapp, "enviar_texto", lambda t, x: enviados.append((t, x)))
     monkeypatch.setattr(whatsapp, "enviar_documento", lambda t, u, n, c="": enviados.append((t, u)))
     monkeypatch.setattr(whatsapp, "marcar_leido", lambda w: None)
+    monkeypatch.setattr(whatsapp, "enviar_imagen", lambda t, png, c="": enviados.append((t, "QR")))
     return enviados
 
 
@@ -43,8 +44,9 @@ def test_verificacion():
 
 
 def test_cierre_de_venta(entorno, monkeypatch):
+    monkeypatch.delenv("BANCO_API_URL", raising=False)
     respuestas = iter([
-        SimpleNamespace(content=[bloque(type="tool_use", id="u1", name="enviar_link_de_pago",
+        SimpleNamespace(content=[bloque(type="tool_use", id="u1", name="generar_cobro",
                                         input={"producto_id": "ebook-finanzas"})]),
         SimpleNamespace(content=[bloque(type="text", text="¡Listo! Avísame si necesitas ayuda.")]),
     ])
@@ -56,7 +58,7 @@ def test_cierre_de_venta(entorno, monkeypatch):
     assert db.historial("57300")[0]["content"] == "lo quiero"
 
 
-def test_entrega_tras_pago(entorno):
+def test_entrega_manual(entorno):
     c = appmod.app.test_client()
     r = c.post("/webhook/pago", json={"telefono": "57300", "producto_id": "ebook-finanzas"},
                headers={"X-Secret": "pg"})
@@ -71,3 +73,33 @@ def test_mensajes_duplicados(entorno, monkeypatch):
     appmod.procesar(msg)
     appmod.procesar(msg)
     assert len([e for e in entorno if e[1] == "hola"]) == 1
+
+
+def test_qr_pago_y_entrega_automatica(entorno, monkeypatch):
+    monkeypatch.setenv("BANCO_API_URL", "https://banco.test")
+    monkeypatch.setattr(banco_qr, "generar_qr", lambda *a: b"png")
+    estado = {"v": "pendiente"}
+    monkeypatch.setattr(banco_qr, "consultar_estado", lambda ref: estado["v"])
+    p = agente.PRODUCTOS["ebook-finanzas"]
+    pagos.iniciar_cobro("57300", p, agente.CATALOGO["negocio"])
+    assert ("57300", "QR") in entregar_lista(entorno)
+    pagos.verificar_pendientes(agente.PRODUCTOS)           # aún no paga
+    assert not any(m.endswith(".pdf") for _, m in entorno)
+    estado["v"] = "pagado"
+    pagos.verificar_pendientes(agente.PRODUCTOS)
+    pagos.verificar_pendientes(agente.PRODUCTOS)           # no debe entregar dos veces
+    assert len([m for _, m in entorno if m.endswith("finanzas.pdf")]) == 1
+
+
+def test_qr_vencido(entorno, monkeypatch):
+    monkeypatch.setenv("BANCO_API_URL", "https://banco.test")
+    monkeypatch.setattr(banco_qr, "generar_qr", lambda *a: b"png")
+    monkeypatch.setattr(banco_qr, "consultar_estado", lambda ref: "expirado")
+    pagos.iniciar_cobro("57300", agente.PRODUCTOS["ebook-finanzas"], agente.CATALOGO["negocio"])
+    pagos.verificar_pendientes(agente.PRODUCTOS)
+    assert any("venció" in m for _, m in entorno)
+    assert db.pagos_pendientes() == []
+
+
+def entregar_lista(x):
+    return x

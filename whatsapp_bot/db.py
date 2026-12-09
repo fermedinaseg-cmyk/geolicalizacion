@@ -60,3 +60,35 @@ def reanudar(tel):
 def esta_pausado(tel):
     with conectar() as con:
         return con.execute("SELECT 1 FROM pausados WHERE tel=?", (tel,)).fetchone() is not None
+
+
+# ---------- Pagos con QR ----------
+def crear_pago(ref, tel, producto, monto):
+    with conectar() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS pagos (ref TEXT PRIMARY KEY, tel TEXT, producto TEXT, monto REAL, estado TEXT, ts REAL)")
+        # un solo cobro vigente por cliente
+        con.execute("UPDATE pagos SET estado='reemplazado' WHERE tel=? AND estado='pendiente'", (tel,))
+        con.execute("INSERT INTO pagos VALUES (?,?,?,?,'pendiente',?)", (ref, tel, producto, monto, time.time()))
+
+
+def _asegurar_pagos(con):
+    con.execute("CREATE TABLE IF NOT EXISTS pagos (ref TEXT PRIMARY KEY, tel TEXT, producto TEXT, monto REAL, estado TEXT, ts REAL)")
+
+
+def pagos_pendientes():
+    with conectar() as con:
+        _asegurar_pagos(con)
+        return con.execute("SELECT ref, tel, producto, monto, ts FROM pagos WHERE estado='pendiente'").fetchall()
+
+
+def obtener_pago(ref):
+    with conectar() as con:
+        _asegurar_pagos(con)
+        return con.execute("SELECT ref, tel, producto, monto, estado FROM pagos WHERE ref=?", (ref,)).fetchone()
+
+
+def cambiar_estado(ref, desde, hacia):
+    """Cambio atómico: True solo para quien lo logra (evita entregar dos veces)."""
+    with conectar() as con:
+        _asegurar_pagos(con)
+        return con.execute("UPDATE pagos SET estado=? WHERE ref=? AND estado=?", (hacia, ref, desde)).rowcount == 1

@@ -2,6 +2,8 @@
 import hmac
 import logging
 import os
+import threading
+import time
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request
@@ -10,19 +12,14 @@ load_dotenv()
 
 import agente  # noqa: E402
 import db  # noqa: E402
+import pagos  # noqa: E402
 import whatsapp  # noqa: E402
 
 app = Flask(__name__)
 log = logging.getLogger("bot")
 
 
-def avisar_dueno(texto):
-    dueno = os.getenv("OWNER_PHONE")
-    if dueno:
-        try:
-            whatsapp.enviar_texto(dueno, texto)
-        except Exception:
-            log.exception("No se pudo avisar al dueño")
+avisar_dueno = whatsapp.avisar_dueno
 
 
 @app.get("/webhook")
@@ -67,26 +64,45 @@ def procesar(msg):
         whatsapp.enviar_texto(tel, texto)
 
 
-@app.post("/webhook/pago")
-def pago_confirmado():
-    """Tu pasarela (o tú) llama aquí al confirmarse un pago.
-
-    Cabecera X-Secret: PAYMENT_WEBHOOK_SECRET. JSON: {"telefono": "57300...", "producto_id": "ebook-finanzas"}
-    """
+def _autorizado():
     secreto = os.getenv("PAYMENT_WEBHOOK_SECRET", "")
-    if not secreto or not hmac.compare_digest(request.headers.get("X-Secret", ""), secreto):
+    return bool(secreto) and hmac.compare_digest(request.headers.get("X-Secret", ""), secreto)
+
+
+@app.post("/webhook/banco")
+def aviso_banco():
+    """Aviso (opcional) del banco: JSON {"referencia": "..."}.
+
+    No se confía en el cuerpo: se vuelve a preguntar el estado a la API del banco.
+    """
+    if not _autorizado():
+        abort(403)
+    ref = (request.get_json(force=True) or {}).get("referencia", "")
+    return {"estado": pagos.verificar_pago(ref, agente.PRODUCTOS)}
+
+
+@app.post("/webhook/pago")
+def pago_manual():
+    """Respaldo: confirmar a mano un pago. JSON {"telefono": "...", "producto_id": "..."}."""
+    if not _autorizado():
         abort(403)
     datos = request.get_json(force=True)
     producto = agente.PRODUCTOS.get(datos.get("producto_id"))
-    tel = datos.get("telefono")
-    if not producto or not tel:
+    if not producto or not datos.get("telefono"):
         abort(400)
-    nombre = producto["nombre"].replace(" ", "_") + ".pdf"
-    whatsapp.enviar_texto(tel, f"¡Pago confirmado, gracias! 🎉 Aquí está tu ebook *{producto['nombre']}*:")
-    whatsapp.enviar_documento(tel, producto["archivo_url"], nombre)
-    db.registrar_venta(tel, producto["id"], "pagado")
-    avisar_dueno(f"💰 Venta cerrada: {producto['nombre']} → {tel}")
+    pagos.entregar(datos["telefono"], producto)
     return {"ok": True}
+
+
+def _bucle_verificador(cada):
+    while True:
+        time.sleep(cada)
+        pagos.verificar_pendientes(agente.PRODUCTOS)
+
+
+if os.getenv("VERIFICAR_CADA_SEG"):  # corre con UN solo worker de gunicorn
+    threading.Thread(target=_bucle_verificador, args=(int(os.environ["VERIFICAR_CADA_SEG"]),),
+                     daemon=True).start()
 
 
 if __name__ == "__main__":
