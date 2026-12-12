@@ -34,3 +34,7 @@ textarea { min-height: 110px; resize: vertical; }
 .muted { color: var(--muted); }
 .ok { color: var(--ok); }
 .test { background: #3a2a00; color: #ffd36b; padding: 8px 12px; border-radius: 10px; font-size: .85rem; margin-bottom: 16px; }
+.ai-list { display: grid; gap: 8px; margin-top: 10px; }
+.ai-opt { text-align: left; background: #1f1f2e; border: 2px solid #33334a; color: inherit; font: inherit; border-radius: 12px; padding: 12px; cursor: pointer; }
+.ai-opt:hover, .ai-opt:focus-visible { border-color: var(--accent); }
+.ai-opt small { display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }

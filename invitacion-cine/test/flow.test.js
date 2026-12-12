@@ -4,7 +4,7 @@ const { openDb } = require('../src/db');
 const mock = require('../src/payments/mock');
 const { createApp } = require('../src/app');
 
-const config = { publicBaseUrl: 'http://x', priceBob: '12.00', qrExpiresMin: 30 };
+const config = { publicBaseUrl: 'http://x', priceBob: '35.00', qrExpiresMin: 30 };
 
 async function withServer(fn, provider = mock) {
   const app = createApp({ db: openDb(':memory:'), provider, config });
@@ -31,7 +31,7 @@ test('rechaza datos inválidos', () => withServer(async (base) => {
 test('flujo completo: QR -> pago -> invitación -> sí, quiero', () => withServer(async (base) => {
   const order = await (await post(`${base}/api/orders`, valid)).json();
   assert.match(order.qrImage, /^data:image\/png;base64,/);
-  assert.equal(order.amountBob, '12.00');
+  assert.equal(order.amountBob, '35.00');
 
   let st = await (await fetch(`${base}/api/orders/${order.orderId}/status`)).json();
   assert.equal(st.status, 'pending');
@@ -69,4 +69,35 @@ test('webhook confirma con el banco antes de marcar pagado', async () => {
     await post(`${base}/api/webhooks/bancoeconomico`, { qrId });
     assert.equal(await status(), 'ready');
   }, spy);
+});
+
+test('sugerencias con IA: valida datos y devuelve 7 mensajes', async () => {
+  let received = null;
+  const fakeSuggest = async (args) => { received = args; return Array.from({ length: 7 }, (_, i) => `Mensaje ${i + 1}`); };
+  const app = createApp({ db: openDb(':memory:'), provider: mock, config, suggest: fakeSuggest });
+  const server = app.listen(0);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    let r = await post(`${base}/api/messages/suggest`, { recipientName: 'Luis' });
+    assert.equal(r.status, 400);
+    r = await post(`${base}/api/messages/suggest`, { characterId: 'trueno', audience: 'pareja', recipientName: 'Luis', showAt: 'basura' });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).messages.length, 7);
+    assert.equal(received.character.id, 'trueno');
+    assert.equal(received.showAt, '', 'descarta fechas inválidas');
+  } finally { server.close(); }
+});
+
+test('suggestMessages arma la solicitud y lee la respuesta', async () => {
+  const { suggestMessages } = require('../src/ai');
+  let req = null;
+  const client = { beta: { messages: { create: async (r) => { req = r; return {
+    stop_reason: 'end_turn',
+    content: [{ type: 'text', text: JSON.stringify({ messages: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] }) }],
+  }; } } } };
+  const out = await suggestMessages({ character: { name: 'El Dios del Trueno', tagline: 'Épico' }, audience: 'hijo', recipientName: 'Sofi' }, { client });
+  assert.equal(out.length, 7);
+  assert.equal(req.model, 'claude-opus-5-5');
+  assert.match(req.messages[0].content, /Sofi/);
+  assert.match(req.messages[0].content, /apto para niños/);
 });

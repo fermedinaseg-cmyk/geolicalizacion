@@ -45,6 +45,37 @@
     speakAs(c, `${name ? name + '. ' : ''}${$('message').value || 'Escribe tu mensaje para escucharlo.'}`);
   });
 
+  const AI_LABELS = ['Tierno', 'Divertido', 'Épico', 'Misterioso', 'Corto', 'Con reto', 'Emotivo'];
+  $('aiBtn').addEventListener('click', async () => {
+    $('aiList').replaceChildren();
+    $('aiStatus').textContent = 'El personaje está escribiendo…';
+    $('aiBtn').disabled = true;
+    try {
+      const showAt = $('showAt').value ? new Date($('showAt').value).toISOString() : '';
+      const res = await fetch('/api/messages/suggest', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ characterId, audience, showAt, senderName: $('senderName').value,
+          recipientName: $('recipientName').value, movie: $('movie').value, cinema: $('cinema').value }),
+      });
+      const data = await res.json();
+      if (!res.ok) { $('aiStatus').textContent = (data.errors || ['Error']).join(' · '); return; }
+      $('aiStatus').textContent = 'Toca uno para usarlo. Luego puedes editarlo.';
+      data.messages.forEach((m, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ai-opt';
+        const tag = document.createElement('small'); tag.textContent = AI_LABELS[i] || `Opción ${i + 1}`;
+        b.append(tag, m);
+        b.addEventListener('click', () => {
+          $('message').value = m.slice(0, 400);
+          $('message').dispatchEvent(new Event('input'));
+          $('message').focus();
+        });
+        $('aiList').append(b);
+      });
+    } catch { $('aiStatus').textContent = 'Sin conexión. Intenta de nuevo.'; }
+    finally { $('aiBtn').disabled = false; }
+  });
+
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('errors').textContent = '';

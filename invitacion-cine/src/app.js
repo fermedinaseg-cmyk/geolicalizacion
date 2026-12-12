@@ -3,6 +3,7 @@ const path = require('node:path');
 const express = require('express');
 const characters = require('./characters');
 const { sendEmail } = require('./notify');
+const ai = require('./ai');
 
 const AUDIENCES = {
   pareja: 'Mi pareja', crush: 'Mi crush', hijo: 'Mi hijo o hija', hijos: 'Mis hijos', amigos: 'Mis amigos',
@@ -45,7 +46,7 @@ function validate(body) {
   return { order: o, errors };
 }
 
-function createApp({ db, provider, config }) {
+function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
   const app = express();
   app.use(express.json({ limit: '50kb' }));
   app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -83,6 +84,33 @@ function createApp({ db, provider, config }) {
 
   app.get('/api/config', (req, res) => {
     res.json({ priceBob: config.priceBob, characters, audiences: AUDIENCES, testMode: provider.name === 'mock' });
+  });
+
+  // 7 mensajes con IA en la voz del personaje (máx. 8 pedidos por hora por IP).
+  const aiHits = new Map();
+  app.post('/api/messages/suggest', async (req, res) => {
+    const b = req.body || {};
+    const character = characters.find((c) => c.id === b.characterId);
+    const recipientName = str(b.recipientName, 40);
+    if (!character) return res.status(400).json({ errors: ['Primero elige una voz (paso 1)'] });
+    if (!recipientName) return res.status(400).json({ errors: ['Escribe el nombre de quien recibe (paso 3)'] });
+    const now = Date.now();
+    const hits = (aiHits.get(req.ip) || []).filter((t) => now - t < 3600000);
+    if (hits.length >= 8) return res.status(429).json({ errors: ['Generaste muchos mensajes. Intenta en un rato.'] });
+    aiHits.set(req.ip, [...hits, now]);
+    try {
+      const showAt = str(b.showAt, 25);
+      const messages = await suggest({
+        character, recipientName,
+        audience: str(b.audience, 20), senderName: str(b.senderName, 40),
+        movie: str(b.movie, 80), cinema: str(b.cinema, 80),
+        showAt: showAt && !Number.isNaN(Date.parse(showAt)) ? showAt : '',
+      });
+      res.json({ messages });
+    } catch (e) {
+      console.error('ia', e);
+      res.status(502).json({ errors: ['No se pudieron generar mensajes ahora. Escribe el tuyo o intenta de nuevo.'] });
+    }
   });
 
   app.post('/api/orders', async (req, res, next) => {
