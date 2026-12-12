@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const characters = require('./characters');
@@ -46,6 +47,15 @@ function validate(body) {
   return { order: o, errors };
 }
 
+const FONDOS_DIR = path.join(__dirname, '..', 'public', 'fondos');
+// Busca public/fondos/<nombre>.(jpg|jpeg|png|webp) y devuelve su URL pública.
+function background(name) {
+  for (const ext of ['jpg', 'jpeg', 'png', 'webp']) {
+    if (fs.existsSync(path.join(FONDOS_DIR, `${name}.${ext}`))) return `/fondos/${name}.${ext}`;
+  }
+  return null;
+}
+
 function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
   const app = express();
   app.use(express.json({ limit: '50kb' }));
@@ -83,7 +93,7 @@ function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
   }
 
   app.get('/api/config', (req, res) => {
-    res.json({ priceBob: config.priceBob, characters, audiences: AUDIENCES, testMode: provider.name === 'mock' });
+    res.json({ priceBob: config.priceBob, characters, audiences: AUDIENCES, testMode: provider.name === 'mock', background: background('general') });
   });
 
   // 7 mensajes con IA en la voz del personaje (máx. 8 pedidos por hora por IP).
@@ -180,6 +190,7 @@ function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
       character, audience: o.audience, senderName: o.sender_name, recipientName: o.recipient_name,
       spokenName: o.recipient_phonetic || o.recipient_name, movie: o.movie, showAt: o.show_at,
       cinema: o.cinema, seats: o.seats, message: o.message, whatsapp: o.whatsapp, accepted: !!o.accepted_at,
+      background: background(o.character_id) || background('general'),
     });
   });
 

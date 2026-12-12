@@ -1,0 +1,13 @@
+Imágenes de fondo
+=================
+Copia aquí tus imágenes (JPG, PNG o WebP). Usa solo imágenes propias, compradas
+o con licencia comercial: nada de afiches oficiales, capturas de películas ni
+fotos de actores.
+
+  general.jpg        Fondo de la página principal y de todas las invitaciones.
+  <personaje>.jpg    Fondo de la invitación de ese personaje. Si no existe, se usa general.jpg.
+                     Nombres: tirano, genio, bocon, aracnido, trueno, soldado, espia, gigante
+                     (ejemplo: trueno.jpg)
+
+Recomendado: vertical, 1080x1920 o más, menos de 500 KB. Se oscurece un poco
+automáticamente para que el texto se lea bien.

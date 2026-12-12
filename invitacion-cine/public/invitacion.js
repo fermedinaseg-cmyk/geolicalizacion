@@ -11,7 +11,11 @@
   $('message').textContent = inv.message;
   if (inv.movie) $('movie').textContent = `🎬 ${inv.movie}`;
 
-  const script = `${inv.spokenName}. ${inv.message}. Con cariño, ${inv.senderName}.`;
+  if (inv.background) {
+    document.body.classList.add('has-bg');
+    document.body.style.backgroundImage = `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.8)), url("${inv.background}")`;
+  }
+  const script = buildSpeech({ to: inv.recipientName, spoken: inv.spokenName, sender: inv.senderName, message: inv.message });
   const speak = () => speakAs(inv.character, script);
 
   $('open').addEventListener('click', () => {

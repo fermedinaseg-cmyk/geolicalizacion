@@ -6,6 +6,9 @@
 
   $('price').textContent = cfg.priceBob;
   if (cfg.testMode) $('testBanner').classList.remove('hidden');
+  if (cfg.background) {
+    document.body.style.background = `linear-gradient(rgba(11,11,18,.6), rgba(11,11,18,.92)), url("${cfg.background}") center / cover fixed`;
+  }
 
   // Personajes
   for (const c of cfg.characters) {
@@ -41,8 +44,8 @@
   $('preview').addEventListener('click', () => {
     const c = cfg.characters.find((x) => x.id === characterId);
     if (!c) return alert('Primero elige una voz');
-    const name = $('recipientPhonetic').value || $('recipientName').value;
-    speakAs(c, `${name ? name + '. ' : ''}${$('message').value || 'Escribe tu mensaje para escucharlo.'}`);
+    speakAs(c, buildSpeech({ to: $('recipientName').value, spoken: $('recipientPhonetic').value,
+      sender: $('senderName').value, message: $('message').value || 'Escribe tu mensaje para escucharlo.' }));
   });
 
   const AI_LABELS = ['Tierno', 'Divertido', 'Épico', 'Misterioso', 'Corto', 'Con reto', 'Emotivo'];

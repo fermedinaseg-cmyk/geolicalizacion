@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Invitación al cine</title>
-<meta name="claude:search" content="Página de demostración para crear una invitación al cine con la voz de un personaje heroico o villano. Se elige la voz, se escribe el mensaje o se generan 7 propuestas con IA en la voz del personaje, se paga con un QR simulado en bolivianos y se abre la invitación con cuenta regresiva y botón de aceptar. Estilo marquesina de cine con luces sobre terciopelo rojo.">
+<meta name="claude:search" content="Página de demostración para crear una invitación al cine con la voz de un personaje heroico o villano. Se elige la voz, se escribe el mensaje o se generan 7 propuestas con IA en la voz del personaje, se puede subir una imagen de fondo, se paga con un QR simulado en bolivianos y se abre la invitación con cuenta regresiva y botón de aceptar. Estilo marquesina de cine con luces sobre terciopelo rojo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -150,6 +150,14 @@ textarea{min-height:110px;resize:vertical}
       </section>
 
       <section class="card">
+        <h2>Imagen de fondo (opcional)</h2>
+        <label for="bg">Sube una foto tuya o una imagen con licencia. Se verá detrás de la invitación.</label>
+        <input id="bg" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="actions" style="justify-content:flex-start"><button type="button" class="btn alt sm hidden" id="bgClear">Quitar fondo</button></div>
+        <p class="note">En esta demostración la imagen se queda solo en tu navegador; no se sube a ningún servidor.</p>
+      </section>
+
+      <section class="card">
         <h2><span class="n">6</span>Tus datos</h2>
         <div class="row">
           <div><label for="email">Correo (ahí te llega el enlace)</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
@@ -215,6 +223,34 @@ textarea{min-height:110px;resize:vertical}
 <script>
 {
 const $ = (id) => document.getElementById(id);
+// Arma el texto que dirá la voz, sin repetir nombres:
+// - el nombre de quien recibe va al inicio solo si el mensaje no lo menciona;
+// - la firma "Con cariño, ..." va al final solo si el mensaje no la incluye;
+// - si hay pronunciación, se usa en lugar del nombre escrito.
+const buildSpeech = (function () {
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const has = (text, name) => !!name && new RegExp(`(^|[^\\p{L}])${esc(norm(name))}($|[^\\p{L}])`, 'u').test(norm(text));
+
+  function buildSpeech({ to, spoken, sender, message }) {
+    to = String(to || '').trim();
+    spoken = String(spoken || '').trim() || to;
+    sender = String(sender || '').trim();
+    let msg = String(message || '').trim().replace(/[.\s]+$/, '');
+    if (to && spoken !== to) {
+      msg = msg.replace(new RegExp(`(^|[^\\p{L}])${esc(to)}(?=$|[^\\p{L}])`, 'giu'), `$1${spoken}`);
+    }
+    const parts = [];
+    if (spoken && !has(msg, spoken) && !has(msg, to)) parts.push(spoken);
+    if (msg) parts.push(msg);
+    if (sender && !has(msg, sender)) parts.push(`Con cariño, ${sender}`);
+    const end = (p) => (/[.!?…]$/.test(p) ? p : p + '.');
+    return parts.map(end).join(' ');
+  }
+
+  return buildSpeech;
+})();
+
 const chars = [
   ['tirano','El Tirano de Hierro','Voz grave e imponente, de villano final','#3ddc6a',0.4,0.85],
   ['genio','El Genio Millonario','Sarcástico, rápido y seguro de sí mismo','#ff4d4d',1.0,1.1],
@@ -275,8 +311,24 @@ $('form').addEventListener('input', preview);
 
 $('listen').addEventListener('click', () => {
   if (!ch) { $('err').textContent = 'Primero elige una voz.'; return; }
-  speak(ch, `${val('ph') || val('to')}. ${val('msg') || 'Escribe tu mensaje para escucharlo.'}`);
+  speak(ch, buildSpeech({ to: val('to'), spoken: val('ph'), sender: val('sender'), message: val('msg') || 'Escribe tu mensaje para escucharlo.' }));
 });
+
+let bgUrl = null;
+function applyBg() {
+  const shade = 'linear-gradient(rgba(20,2,8,.55),rgba(20,2,8,.85))';
+  $('inv').style.background = bgUrl ? `${shade}, url("${bgUrl}") center / cover fixed` : '';
+  document.querySelector('.hero').style.background = bgUrl ? `${shade}, url("${bgUrl}") center / cover` : '';
+  $('bgClear').classList.toggle('hidden', !bgUrl);
+}
+$('bg').addEventListener('change', () => {
+  const f = $('bg').files[0];
+  if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return;
+  if (bgUrl) URL.revokeObjectURL(bgUrl);
+  bgUrl = URL.createObjectURL(f);
+  applyBg();
+});
+$('bgClear').addEventListener('click', () => { if (bgUrl) URL.revokeObjectURL(bgUrl); bgUrl = null; $('bg').value = ''; applyBg(); });
 
 const AI_LABELS = ['Tierno','Divertido','Épico','Misterioso','Corto','Con reto','Emotivo'];
 const AUD_TONE = {pareja:'su pareja: romántico y cariñoso', crush:'su crush: coqueto, ligero y respetuoso, sin presionar',
@@ -390,7 +442,7 @@ $('openInv').addEventListener('click', () => {
   draw(); cdTimer = setInterval(draw, 1000);
   window.scrollTo(0, 0);
 });
-const say = () => speak(inv.ch, `${inv.spoken}. ${inv.msg}. Con cariño, ${inv.sender}.`);
+const say = () => speak(inv.ch, buildSpeech({ to: inv.to, spoken: inv.spoken, sender: inv.sender, message: inv.msg }));
 $('iOpen').addEventListener('click', () => {
   $('portal').classList.add('open'); say();
   setTimeout(() => { $('intro').classList.add('hidden'); $('iBody').classList.remove('hidden'); }, 1200);
