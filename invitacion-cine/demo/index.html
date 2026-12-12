@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación al cine</title>
+<meta name="claude:search" content="Página de demostración para crear una invitación al cine con la voz de un personaje heroico o villano. Se elige la voz, se escribe el mensaje, se paga con un QR simulado en bolivianos y se abre la invitación con cuenta regresiva y botón de aceptar. Estilo marquesina de cine con luces sobre terciopelo rojo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--velvet:#5c0a17;--velvet2:#3a050e;--ink:#fff4f4;--muted:#e5b9bf;--bulb:#ffe27a;--accent:#2fe0f0;--card:#2a0610;--line:#7c1f2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--velvet2);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.marq{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 10px}
+h2{font-size:26px;line-height:1.1;margin:0 0 14px}
+a{color:var(--accent)}
+.hero{background:repeating-linear-gradient(90deg,var(--velvet) 0 38px,#4c0812 38px 76px);padding:28px 16px 40px;border-bottom:6px solid #000}
+.in{max-width:1080px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.lead{color:var(--muted);font-size:17px;max-width:46ch;margin:0 0 18px}
+.price{display:inline-block;background:var(--accent);color:#041316;font-weight:800;padding:8px 14px;border-radius:10px}
+.marquee{background:#160206;border-radius:18px;padding:18px;position:relative;box-shadow:0 20px 60px #0008}
+.lights{display:flex;justify-content:space-between;gap:4px}
+.lights i{width:12px;height:12px;border-radius:50%;background:var(--bulb);box-shadow:0 0 10px var(--bulb);animation:blink 1.2s infinite}
+.lights i:nth-child(even){animation-delay:.6s}
+@keyframes blink{50%{opacity:.35}}
+.board{background:#fdfbf2;color:#14070a;border-radius:8px;margin:14px 0;padding:18px 16px;text-align:center;min-height:190px;display:grid;align-content:center;gap:6px}
+.board .marq{font-size:clamp(26px,5vw,44px);line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.board .who{font-weight:800;color:#8a0f22;text-transform:uppercase;font-size:14px;letter-spacing:.05em}
+.board .msg{font-size:15px;color:#3b2a2d;max-height:4.7em;overflow:hidden}
+.board .when{font-weight:600;font-size:14px}
+.main{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bulb);color:#2a0610;font:16px Anton,sans-serif;margin-right:10px;vertical-align:3px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.ch{border:2px solid var(--line);background:#1d040b;border-radius:14px;padding:14px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:grid;gap:4px}
+.ch[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px #2fe0f033}
+.ch b{display:flex;align-items:center;gap:8px}
+.ch b span{width:14px;height:14px;border-radius:50%;flex:none}
+.ch small{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#1d040b;color:inherit;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#14020a;color:var(--ink);font:16px Inter,sans-serif}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 12px}
+.count{text-align:right;font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:12px;padding:12px 22px;font:800 16px Inter,sans-serif;cursor:pointer;background:var(--bulb);color:#2a0610;text-decoration:none}
+.btn.alt{background:#3b0a15;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:14px}
+.btn.wa{background:#25d366;color:#04210f}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:#ff9aa6;font-weight:600}
+.center{text-align:center}
+.note{font-size:13px;color:var(--muted)}
+.qr{background:#fff;border-radius:14px;padding:14px;width:min(280px,100%);margin:14px auto}
+.qr svg{display:block;width:100%;height:auto}
+.hidden{display:none!important}
+.ok{color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+/* invitación */
+.inv{min-height:100vh;background:radial-gradient(circle at 50% 30%,#3a0712,#0c0104 70%);padding:32px 16px 64px}
+.inv .in{max-width:640px;text-align:center}
+.portal{width:min(220px,60vw);aspect-ratio:1;margin:28px auto;border-radius:50%;background:conic-gradient(var(--c),transparent,var(--c),transparent,var(--c));animation:spin 3s linear infinite;filter:drop-shadow(0 0 34px var(--c))}
+.portal.open{animation:spin .8s linear infinite,grow 1.2s ease forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes grow{to{transform:scale(1.7) rotate(720deg);opacity:.2}}
+.cd{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.cd div{background:#1d040b;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:70px;font-size:13px;color:var(--muted)}
+.cd b{display:block;font:34px Anton,sans-serif;color:var(--ink)}
+.bigmsg{font-size:19px;white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="create">
+  <header class="hero">
+    <div class="in top">
+      <div>
+        <h1>Invítale al cine con la voz de un héroe o de un villano</h1>
+        <p class="lead">Escribe tu mensaje, elige la voz y comparte por WhatsApp una invitación con cuenta regresiva y botón de "Sí, quiero".</p>
+        <span class="price">Bs 12 · pago con QR</span>
+        <p class="note">Página de demostración: el pago es simulado y la voz es la del navegador.</p>
+      </div>
+      <div class="marquee" aria-label="Vista previa de la invitación">
+        <div class="lights" id="l1"></div>
+        <div class="board">
+          <div class="who" id="pWho">Una invitación para</div>
+          <div class="marq" id="pName">Tu persona favorita</div>
+          <div class="msg" id="pMsg">Tu mensaje aparecerá aquí.</div>
+          <div class="when" id="pWhen">Fecha por confirmar</div>
+        </div>
+        <div class="lights" id="l2"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <form id="form" novalidate>
+      <section class="card">
+        <h2><span class="n">1</span>Elige la voz</h2>
+        <div class="chars" id="chars"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span>¿Para quién es?</h2>
+        <div class="chips" id="aud"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span>Nombres</h2>
+        <div class="row">
+          <div><label for="sender">Tu nombre (firma)</label><input id="sender" maxlength="40" autocomplete="given-name"></div>
+          <div><label for="to">Nombre o apodo de quien recibe</label><input id="to" maxlength="40"></div>
+        </div>
+        <label for="ph">Cómo se pronuncia (opcional, escríbelo como suena: Yésica, Maicol)</label>
+        <input id="ph" maxlength="40">
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span>La función</h2>
+        <label for="movie">Película (opcional)</label><input id="movie" maxlength="80">
+        <div class="row">
+          <div><label for="when">Fecha y hora (opcional)</label><input id="when" type="datetime-local"></div>
+          <div><label for="cinema">Cine y sala (opcional)</label><input id="cinema" maxlength="80"></div>
+        </div>
+        <label for="seats">Butacas (opcional)</label><input id="seats" maxlength="40">
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span>Tu mensaje</h2>
+        <label for="msg">La voz lo leerá tal cual lo escribas</label>
+        <textarea id="msg" maxlength="400"></textarea>
+        <div class="count"><span id="cnt">0</span>/400</div>
+        <button type="button" class="btn alt sm" id="listen">Escuchar vista previa</button>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">6</span>Tus datos</h2>
+        <div class="row">
+          <div><label for="email">Correo (ahí te llega el enlace)</label><input id="email" type="email" maxlength="120" autocomplete="email"></div>
+          <div><label for="wa">WhatsApp (opcional, para que te respondan)</label><input id="wa" inputmode="tel" maxlength="20"></div>
+        </div>
+      </section>
+
+      <section class="card center">
+        <h2>Total: Bs 12.00</h2>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit">Pagar con QR</button>
+      </section>
+    </form>
+
+    <section class="card center hidden" id="pay">
+      <h2>Escanea el QR desde la app de tu banco</h2>
+      <p>Bs 12.00 · vence en <b id="exp">30:00</b></p>
+      <div class="qr" id="qr"></div>
+      <p class="note" id="payState">Esperando el pago… esta página se actualiza sola.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="sim">Simular pago (demo)</button>
+        <button class="btn alt" type="button" id="back">Volver</button>
+      </div>
+    </section>
+
+    <section class="card center hidden" id="done">
+      <h2 class="ok">Pago recibido. Tu invitación está lista</h2>
+      <p>Comparte el enlace por WhatsApp. Quien lo abra escuchará tu mensaje con la voz elegida.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="openInv">Ver la invitación</button>
+        <a class="btn wa" id="share" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="inv" class="inv hidden">
+  <div class="in">
+    <div id="intro">
+      <p class="note">Alguien te envió una invitación</p>
+      <h1 id="iHello"></h1>
+      <div class="portal" id="portal"></div>
+      <button class="btn" type="button" id="iOpen">Abrir invitación (con sonido)</button>
+    </div>
+    <div id="iBody" class="hidden">
+      <p class="note" id="iFrom"></p>
+      <div class="card"><p class="bigmsg" id="iMsg"></p><button class="btn alt sm" type="button" id="iReplay">Escuchar de nuevo</button></div>
+      <div class="card">
+        <h2 id="iMovie">La función</h2>
+        <div class="cd" id="cd"></div>
+        <p id="iWhen" class="note"></p>
+        <p id="iWhere" class="note"></p>
+      </div>
+      <button class="btn" type="button" id="yes">Sí, quiero</button>
+      <p class="ok hidden" id="yesOk">Respuesta enviada. Ya le avisamos a quien te invitó.</p>
+      <div class="actions"><a class="btn wa hidden" id="reply" target="_blank" rel="noopener">Responder por WhatsApp</a></div>
+      <p><button class="btn alt sm" type="button" id="exit">Volver al creador (demo)</button></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const chars = [
+  ['tirano','El Tirano de Hierro','Voz grave e imponente, de villano final','#3ddc6a',0.4,0.85],
+  ['genio','El Genio Millonario','Sarcástico, rápido y seguro de sí mismo','#ff4d4d',1.0,1.1],
+  ['bocon','El Antihéroe Bocón','Rompe la cuarta pared y no se calla','#ff2e88',1.2,1.2],
+  ['aracnido','El Chico Arácnido','Joven, nervioso y entusiasta','#3d8bff',1.5,1.15],
+  ['trueno','El Dios del Trueno','Épico, solemne y un poco dramático','#ffd23d',0.7,0.9],
+  ['soldado','El Soldado de Honor','Noble, firme, líder nato','#6f86ff',0.8,0.95],
+  ['espia','La Espía Letal','Elegante, misteriosa y directa','#c06bff',1.1,0.95],
+  ['gigante','El Gigante Furioso','Habla poco, pero fuerte','#8fd14f',0.2,0.75],
+].map(([id,name,tag,color,pitch,rate]) => ({id,name,tag,color,pitch,rate}));
+const audiences = {pareja:'Mi pareja',crush:'Mi crush',hijo:'Mi hijo o hija',hijos:'Mis hijos',amigos:'Mis amigos'};
+let ch = null, aud = null, timer = null, inv = null, cdTimer = null;
+
+for (const id of ['l1','l2']) $(id).innerHTML = '<i></i>'.repeat(14);
+
+$('chars').innerHTML = chars.map(c => `<button type="button" class="ch" data-id="${c.id}" aria-pressed="false">
+  <b><span style="background:${c.color}"></span>${c.name}</b><small>${c.tag}</small>
+  <span class="btn alt sm" data-listen="${c.id}">Escuchar</span></button>`).join('');
+$('aud').innerHTML = Object.entries(audiences).map(([k,v]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${v}</button>`).join('');
+
+function speak(c, text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = speechSynthesis.getVoices().find(v => v.lang.startsWith('es')) || null;
+  u.lang = 'es-BO'; u.pitch = c.pitch; u.rate = c.rate;
+  speechSynthesis.speak(u);
+}
+
+$('chars').addEventListener('click', e => {
+  const l = e.target.closest('[data-listen]');
+  const b = e.target.closest('.ch');
+  if (!b) return;
+  const c = chars.find(x => x.id === b.dataset.id);
+  if (l) speak(c, `Hola. Soy ${c.name}, y tengo una invitación especial para ti.`);
+  ch = c;
+  document.querySelectorAll('.ch').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  preview();
+});
+$('aud').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  aud = b.dataset.k;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+});
+
+const val = id => $(id).value.trim();
+function fmtWhen(v) {
+  return v ? new Date(v).toLocaleString('es-BO', {dateStyle:'full', timeStyle:'short'}) : '';
+}
+function preview() {
+  $('pName').textContent = val('to') || 'Tu persona favorita';
+  $('pWho').textContent = ch ? `${ch.name} tiene un mensaje para` : 'Una invitación para';
+  $('pMsg').textContent = val('msg') || 'Tu mensaje aparecerá aquí.';
+  $('pWhen').textContent = [val('movie'), fmtWhen($('when').value) || 'Fecha por confirmar'].filter(Boolean).join(' · ');
+  $('cnt').textContent = $('msg').value.length;
+}
+$('form').addEventListener('input', preview);
+
+$('listen').addEventListener('click', () => {
+  if (!ch) { $('err').textContent = 'Primero elige una voz.'; return; }
+  speak(ch, `${val('ph') || val('to')}. ${val('msg') || 'Escribe tu mensaje para escucharlo.'}`);
+});
+
+function normWa(v) {
+  const d = v.replace(/[^\d+]/g, '');
+  if (!d) return '';
+  return /^[67]\d{7}$/.test(d) ? '+591' + d : d;
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const errs = [];
+  if (!ch) errs.push('elige una voz');
+  if (!aud) errs.push('elige para quién es');
+  if (!val('sender')) errs.push('escribe tu nombre');
+  if (!val('to')) errs.push('escribe el nombre de quien recibe');
+  if (!val('msg')) errs.push('escribe el mensaje');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) errs.push('revisa el correo');
+  if (errs.length) { $('err').textContent = 'Falta: ' + errs.join(', ') + '.'; return; }
+  $('err').textContent = '';
+  inv = {ch, sender: val('sender'), to: val('to'), spoken: val('ph') || val('to'), movie: val('movie'),
+         when: $('when').value, cinema: val('cinema'), seats: val('seats'), msg: val('msg'), wa: normWa(val('wa')), accepted: false};
+  showPay();
+});
+
+function showPay() {
+  $('form').classList.add('hidden'); $('pay').classList.remove('hidden');
+  const q = qrcode(0, 'M');
+  q.addData('DEMO-PAGO|BOB 12.00|' + Math.random().toString(36).slice(2, 10));
+  q.make();
+  $('qr').innerHTML = q.createSvgTag({cellSize: 6, margin: 2, scalable: true});
+  const end = Date.now() + 30 * 60000;
+  const tick = () => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000)); $('exp').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  $('pay').scrollIntoView({behavior:'smooth'});
+}
+$('back').addEventListener('click', () => { clearInterval(timer); $('pay').classList.add('hidden'); $('form').classList.remove('hidden'); });
+$('sim').addEventListener('click', () => {
+  $('payState').textContent = 'Confirmando con el banco…'; $('sim').disabled = true;
+  setTimeout(() => {
+    clearInterval(timer); $('sim').disabled = false;
+    $('pay').classList.add('hidden'); $('done').classList.remove('hidden');
+    $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Tengo algo para ti. Ábrelo con sonido: (aquí va el enlace de tu invitación)');
+    $('done').scrollIntoView({behavior:'smooth'});
+  }, 1200);
+});
+
+// Invitación
+$('openInv').addEventListener('click', () => {
+  $('create').classList.add('hidden'); $('inv').classList.remove('hidden');
+  $('intro').classList.remove('hidden'); $('iBody').classList.add('hidden'); $('portal').classList.remove('open');
+  document.documentElement.style.setProperty('--c', inv.ch.color);
+  $('iHello').textContent = `${inv.to}, ${inv.ch.name} tiene un mensaje para ti`;
+  $('iFrom').textContent = `De parte de ${inv.sender}`;
+  $('iMsg').textContent = inv.msg;
+  $('iMovie').textContent = inv.movie || 'La función';
+  $('iWhen').textContent = fmtWhen(inv.when) || 'Fecha: muy pronto';
+  $('iWhere').textContent = [inv.cinema || 'Cine por confirmar', inv.seats && `Butacas: ${inv.seats}`].filter(Boolean).join(' · ');
+  $('yes').classList.toggle('hidden', inv.accepted); $('yesOk').classList.toggle('hidden', !inv.accepted);
+  $('reply').classList.toggle('hidden', !inv.wa);
+  if (inv.wa) $('reply').href = `https://wa.me/${inv.wa.replace(/\D/g,'')}?text=` + encodeURIComponent('¡Sí! Acepto la invitación al cine');
+  clearInterval(cdTimer);
+  const t = inv.when ? new Date(inv.when).getTime() : 0;
+  const draw = () => {
+    if (!t) { $('cd').innerHTML = ''; return; }
+    let s = Math.max(0, Math.floor((t - Date.now()) / 1000));
+    $('cd').innerHTML = [['días',86400],['horas',3600],['min',60],['seg',1]].map(([l,d]) => { const v = Math.floor(s/d); s -= v*d; return `<div><b>${v}</b>${l}</div>`; }).join('');
+  };
+  draw(); cdTimer = setInterval(draw, 1000);
+  window.scrollTo(0, 0);
+});
+const say = () => speak(inv.ch, `${inv.spoken}. ${inv.msg}. Con cariño, ${inv.sender}.`);
+$('iOpen').addEventListener('click', () => {
+  $('portal').classList.add('open'); say();
+  setTimeout(() => { $('intro').classList.add('hidden'); $('iBody').classList.remove('hidden'); }, 1200);
+});
+$('iReplay').addEventListener('click', say);
+$('yes').addEventListener('click', () => { inv.accepted = true; $('yes').classList.add('hidden'); $('yesOk').classList.remove('hidden'); });
+$('exit').addEventListener('click', () => {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  clearInterval(cdTimer); $('inv').classList.add('hidden'); $('create').classList.remove('hidden');
+});
+preview();
+}
+</script>
+</body>
+</html>
