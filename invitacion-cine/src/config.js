@@ -3,7 +3,7 @@ const env = process.env;
 module.exports = {
   port: Number(env.PORT || 3000),
   publicBaseUrl: (env.PUBLIC_BASE_URL || 'http://localhost:3000').replace(/\/$/, ''),
-  priceBob: Number(env.PRICE_BOB || 35).toFixed(2),
+  priceBob: Number(env.PRICE_BOB || 12).toFixed(2),
   qrExpiresMin: Number(env.QR_EXPIRES_MIN || 30),
   paymentProvider: env.PAYMENT_PROVIDER || 'mock',
   dbPath: env.DB_PATH || 'data/app.db',

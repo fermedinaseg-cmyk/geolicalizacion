@@ -4,7 +4,7 @@ const { openDb } = require('../src/db');
 const mock = require('../src/payments/mock');
 const { createApp } = require('../src/app');
 
-const config = { publicBaseUrl: 'http://x', priceBob: '35.00', qrExpiresMin: 30 };
+const config = { publicBaseUrl: 'http://x', priceBob: '12.00', qrExpiresMin: 30 };
 
 async function withServer(fn, provider = mock) {
   const app = createApp({ db: openDb(':memory:'), provider, config });
@@ -31,7 +31,7 @@ test('rechaza datos inválidos', () => withServer(async (base) => {
 test('flujo completo: QR -> pago -> invitación -> sí, quiero', () => withServer(async (base) => {
   const order = await (await post(`${base}/api/orders`, valid)).json();
   assert.match(order.qrImage, /^data:image\/png;base64,/);
-  assert.equal(order.amountBob, '35.00');
+  assert.equal(order.amountBob, '12.00');
 
   let st = await (await fetch(`${base}/api/orders/${order.orderId}/status`)).json();
   assert.equal(st.status, 'pending');
