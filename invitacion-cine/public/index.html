@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invitación al cine con voz de héroe</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <p class="muted">🎬 Invitación al cine</p>
+  <h1>Invítale al cine con la voz de un héroe… o de un villano</h1>
+  <p class="lead">Escribe tu mensaje, elige la voz y envía por WhatsApp un enlace con cuenta regresiva y un botón de "Sí, quiero". Pagas con QR en bolivianos.</p>
+  <div id="testBanner" class="test hidden">Modo de prueba: el pago es simulado.</div>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2><span class="step">1</span>Elige la voz</h2>
+      <div id="characters" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span>¿Para quién es?</h2>
+      <div id="audiences" class="chips"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span>Nombres</h2>
+      <div class="row">
+        <div><label for="senderName">Tu nombre (firma)</label><input id="senderName" maxlength="40" required></div>
+        <div><label for="recipientName">Nombre o apodo de quien recibe</label><input id="recipientName" maxlength="40" required></div>
+      </div>
+      <label for="recipientPhonetic">¿Cómo se pronuncia? (opcional, escríbelo como suena: "Yésica", "Maicol")</label>
+      <input id="recipientPhonetic" maxlength="40">
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span>La función</h2>
+      <label for="movie">Película (opcional)</label><input id="movie" maxlength="80">
+      <div class="row">
+        <div><label for="showAt">Fecha y hora (opcional)</label><input id="showAt" type="datetime-local"></div>
+        <div><label for="cinema">Cine y sala (opcional)</label><input id="cinema" maxlength="80"></div>
+      </div>
+      <label for="seats">Butacas (opcional)</label><input id="seats" maxlength="40">
+    </section>
+
+    <section class="card">
+      <h2><span class="step">5</span>Tu mensaje</h2>
+      <label for="message">La voz lo leerá tal cual lo escribas</label>
+      <textarea id="message" maxlength="400" required></textarea>
+      <div class="counter"><span id="count">0</span>/400</div>
+      <button type="button" class="btn secondary small" id="preview">▶ Escuchar vista previa</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">6</span>Tus datos</h2>
+      <div class="row">
+        <div><label for="email">Correo (te enviamos el enlace)</label><input id="email" type="email" maxlength="120" required></div>
+        <div><label for="whatsapp">WhatsApp (opcional, para que te respondan)</label><input id="whatsapp" inputmode="tel" maxlength="20"></div>
+      </div>
+    </section>
+
+    <section class="card center">
+      <p class="price">Bs <span id="price">--</span></p>
+      <p class="muted">Pago único con QR desde cualquier banco boliviano</p>
+      <div id="errors" class="errors"></div>
+      <button class="btn" type="submit" id="pay">Pagar con QR</button>
+    </section>
+  </form>
+
+  <section id="payment" class="card center hidden">
+    <h2>Escanea el QR desde la app de tu banco</h2>
+    <p class="price">Bs <span id="payAmount"></span></p>
+    <img id="qr" class="qr" alt="Código QR de pago">
+    <p class="muted">Vence en <span id="expires"></span>. Esta página se actualiza sola cuando se confirme el pago.</p>
+    <a id="downloadQr" class="btn secondary small" download="qr-pago.png">Descargar QR</a>
+    <button id="simulate" class="btn secondary small hidden" type="button">Simular pago (prueba)</button>
+    <p id="payStatus" class="muted">Esperando pago…</p>
+  </section>
+
+  <section id="done" class="card center hidden">
+    <h2 class="ok">¡Pago recibido! Tu invitación está lista 🎉</h2>
+    <p><a id="link" target="_blank" rel="noopener"></a></p>
+    <a id="share" class="btn wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button id="copy" class="btn secondary" type="button">Copiar enlace</button>
+  </section>
+</main>
+<script src="/voice.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "invitacion-cine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Invitaciones al cine con voz de personaje y pago por QR en bolivianos",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
