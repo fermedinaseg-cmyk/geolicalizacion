@@ -47,60 +47,17 @@
   const fmtWhen = (v) => (v ? new Date(v).toLocaleString('es-BO', { dateStyle: 'full', timeStyle: 'short' }) : '');
   const charById = (id) => characters.find((c) => c.id === id);
 
-  // ---------- invitación ----------
-  let cdTimer = null;
+  // ---------- invitación (ver invite.js) ----------
   function showInv(inv, { onExit, onAccept } = {}) {
-    $('shop').classList.add('hidden');
-    $('inv').classList.remove('hidden');
-    $('intro').classList.remove('hidden'); $('iBody').classList.add('hidden'); $('portal').classList.remove('open');
-    document.documentElement.style.setProperty('--c', inv.ch.color);
-    $('inv').style.background = inv.background
-      ? `linear-gradient(rgba(20,2,8,.55),rgba(20,2,8,.85)), url("${inv.background}") center / cover fixed` : '';
-    $('iHello').textContent = `${inv.to}, ${inv.ch.name} tiene un mensaje para ti`;
-    $('iFrom').textContent = `De parte de ${inv.sender}`;
-    $('iMsg').textContent = inv.msg;
-    $('iMovie').textContent = inv.movie || 'La función';
-    $('iWhen').textContent = fmtWhen(inv.when) || 'Fecha: muy pronto';
-    $('iWhere').textContent = [inv.cinema || 'Cine por confirmar', inv.seats && `Butacas: ${inv.seats}`].filter(Boolean).join(' · ');
-    const accepted = (a) => { $('yes').classList.toggle('hidden', a); $('yesOk').classList.toggle('hidden', !a); };
-    accepted(!!inv.accepted);
-    $('reply').classList.toggle('hidden', !inv.wa);
-    if (inv.wa) $('reply').href = `https://wa.me/${inv.wa.replace(/\D/g, '')}?text=${encodeURIComponent('¡Sí! Acepto la invitación al cine')}`;
-    clearInterval(cdTimer);
-    const t = inv.when ? new Date(inv.when).getTime() : 0;
-    const draw = () => {
-      if (!t) { $('cd').replaceChildren(); return; }
-      let s = Math.max(0, Math.floor((t - Date.now()) / 1000));
-      $('cd').replaceChildren(...[['días', 86400], ['horas', 3600], ['min', 60], ['seg', 1]].map(([l, d]) => {
-        const v = Math.floor(s / d); s -= v * d;
-        const box = document.createElement('div'); const b = document.createElement('b');
-        b.textContent = v; box.append(b, l); return box;
-      }));
-    };
-    draw(); cdTimer = setInterval(draw, 1000);
-    const say = () => speak(inv.ch, buildSpeech({ to: inv.to, spoken: inv.spoken, sender: inv.sender, message: inv.msg }));
-    $('iOpen').onclick = () => {
-      $('portal').classList.add('open'); say();
-      setTimeout(() => { $('intro').classList.add('hidden'); $('iBody').classList.remove('hidden'); }, 1200);
-    };
-    $('iReplay').onclick = say;
-    $('yes').onclick = async () => { inv.accepted = true; accepted(true); if (onAccept) await onAccept(); };
-    $('exit').classList.toggle('hidden', !onExit);
-    $('exit').onclick = () => {
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
-      clearInterval(cdTimer);
-      $('inv').classList.add('hidden'); $('shop').classList.remove('hidden');
-      onExit();
-    };
-    window.scrollTo(0, 0);
+    Invite.show(inv, { onExit, onAccept, canPrint: server });
   }
 
   // Enlace real de una invitación: /i/<código>
   const m = location.pathname.match(/^\/i\/([\w-]+)$/);
   if (server && m) {
-    $('shop').classList.add('hidden'); $('inv').classList.remove('hidden');
+    $('shop').classList.add('hidden');
     const r = await fetch(`/api/invitations/${encodeURIComponent(m[1])}`);
-    if (!r.ok) { $('intro').classList.add('hidden'); $('notfound').classList.remove('hidden'); return; }
+    if (!r.ok) { Invite.notFound(); return; }
     const d = await r.json();
     showInv({
       ch: d.character, to: d.recipientName, spoken: d.spokenName, sender: d.senderName, msg: d.message, movie: d.movie,

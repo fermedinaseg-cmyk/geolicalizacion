@@ -13,7 +13,14 @@ Una app web para crear una invitación al cine personalizada. Un personaje lee e
 
 ## Una sola página
 
-`public/index.html` + `public/app.js` es toda la tienda: portada con cuenta regresiva, ejemplos, voces, cómo funciona, formulario paso a paso, revisión, pago con QR, preguntas frecuentes y botón fijo para celular. La misma página muestra la invitación en `/i/<código>`.
+`public/index.html` + `public/app.js` es toda la tienda: portada con cuenta regresiva, ejemplos, voces, cómo funciona, formulario paso a paso, revisión, pago con QR, preguntas frecuentes y botón fijo para celular. La misma página muestra la invitación en `/i/<código>` (`public/invite.js`), en escenas como historias:
+
+1. Portada: "Tienes un mensaje de …" (el toque inicia el audio).
+2. Transmisión entrante: el mensaje aparece palabra por palabra mientras la voz lo lee, y termina con la firma.
+3. Frase de ambiente con partículas.
+4. "¿Quieres ir a ver … conmigo?": el botón No cambia de texto, se achica y desaparece; el Sí crece.
+5. Entrada de cine con talón: se corta deslizándolo hacia abajo y aparece el sello "¡Confirmado!".
+6. Final: cuenta regresiva, imprimir entrada, responder por WhatsApp, agendar en Google Calendar y ver otra vez.
 
 - Con el servidor (`npm start`) usa la API: pagos reales, IA y enlaces.
 - Sin servidor (por ejemplo publicada como demostración) funciona sola, con pago simulado.
