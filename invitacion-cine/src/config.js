@@ -6,6 +6,9 @@ module.exports = {
   priceBob: Number(env.PRICE_BOB || 12).toFixed(2),
   qrExpiresMin: Number(env.QR_EXPIRES_MIN || 30),
   paymentProvider: env.PAYMENT_PROVIDER || 'mock',
+  supportWhatsapp: env.SUPPORT_WHATSAPP || '',
+  // Estreno destacado en la cuenta regresiva de arriba (opcional). Sin él, cuenta hasta el próximo jueves.
+  premiere: env.PREMIERE_AT ? { title: env.PREMIERE_TITLE || 'El gran estreno llega en', at: env.PREMIERE_AT } : null,
   dbPath: env.DB_PATH || 'data/app.db',
   bancoEconomico: {
     baseUrl: (env.BE_BASE_URL || '').replace(/\/$/, ''),

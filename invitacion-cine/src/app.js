@@ -93,7 +93,8 @@ function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
   }
 
   app.get('/api/config', (req, res) => {
-    res.json({ priceBob: config.priceBob, characters, audiences: AUDIENCES, testMode: provider.name === 'mock', background: background('general') });
+    res.json({ priceBob: config.priceBob, characters, audiences: AUDIENCES, testMode: provider.name === 'mock', background: background('general'),
+      supportWhatsapp: config.supportWhatsapp || null, premiere: config.premiere || null });
   });
 
   // 7 mensajes con IA en la voz del personaje (máx. 8 pedidos por hora por IP).
@@ -207,7 +208,9 @@ function createApp({ db, provider, config, suggest = ai.suggestMessages }) {
     } catch (e) { next(e); }
   });
 
-  app.get('/i/:slug', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'invitacion.html')));
+  // El enlace de la invitación usa la misma página; sus archivos se sirven también bajo /i/.
+  app.use('/i', express.static(path.join(__dirname, '..', 'public'), { index: false }));
+  app.get('/i/:slug', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
 
   app.use((err, req, res, next) => {
     console.error(err);

@@ -11,6 +11,13 @@ Una app web para crear una invitación al cine personalizada. Un personaje lee e
    - **Consulta periódica** mientras la página de pago está abierta (`GET /api/orders/:id/status`, como máximo una consulta al banco cada 4 s por pedido).
 4. Con el pago confirmado, se envía al correo el enlace `/i/<código>`. Esa invitación tiene animación, voz, cuenta regresiva, botón **Sí, quiero** (avisa por correo a quien la envió) y botón para responder por WhatsApp.
 
+## Una sola página
+
+`public/index.html` + `public/app.js` es toda la tienda: portada con cuenta regresiva, ejemplos, voces, cómo funciona, formulario paso a paso, revisión, pago con QR, preguntas frecuentes y botón fijo para celular. La misma página muestra la invitación en `/i/<código>`.
+
+- Con el servidor (`npm start`) usa la API: pagos reales, IA y enlaces.
+- Sin servidor (por ejemplo publicada como demostración) funciona sola, con pago simulado.
+
 ## Uso local
 
 ```bash

@@ -1,95 +1,252 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Invitación al cine con voz de héroe</title>
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación al cine</title>
+<meta name="claude:search" content="Tienda de invitaciones al cine con voz de personaje: se escuchan las voces, se ven ejemplos y se crea la invitación paso a paso, con mensajes sugeridos por IA, pago con QR en bolivianos y una invitación con cuenta regresiva y botón de aceptar. Estilo marquesina de cine con luces sobre terciopelo rojo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="wrap">
-  <p class="muted">🎬 Invitación al cine</p>
-  <h1>Invítale al cine con la voz de un héroe… o de un villano</h1>
-  <p class="lead">Escribe tu mensaje, elige la voz y envía por WhatsApp un enlace con cuenta regresiva y un botón de "Sí, quiero". Pagas con QR en bolivianos.</p>
-  <div id="testBanner" class="test hidden">Modo de prueba: el pago es simulado.</div>
 
-  <form id="form" novalidate>
-    <section class="card">
-      <h2><span class="step">1</span>Elige la voz</h2>
-      <div id="characters" class="grid"></div>
-    </section>
+<div id="shop">
+  <header class="bar">
+    <div class="in barin">
+      <a class="brand" href="#top">Invitación al cine</a>
+      <a class="btn sm" href="#crear">Crear la mía</a>
+    </div>
+  </header>
 
-    <section class="card">
-      <h2><span class="step">2</span>¿Para quién es?</h2>
-      <div id="audiences" class="chips"></div>
-    </section>
+  <div class="ticker" id="top">
+    <div class="in tickin">
+      <span id="tkTitle">Los estrenos de esta semana llegan en</span>
+      <div class="tk" id="tk"></div>
+    </div>
+  </div>
 
-    <section class="card">
-      <h2><span class="step">3</span>Nombres</h2>
-      <div class="row">
-        <div><label for="senderName">Tu nombre (firma)</label><input id="senderName" maxlength="40" required></div>
-        <div><label for="recipientName">Nombre o apodo de quien recibe</label><input id="recipientName" maxlength="40" required></div>
+  <section class="hero" id="hero">
+    <div class="in top">
+      <div>
+        <h1>Invítale al cine con una voz de película</h1>
+        <p class="lead">Un personaje lee tu mensaje en voz alta. Le llega por WhatsApp con cuenta regresiva y la pregunta que importa: ¿vienes conmigo?</p>
+        <ul class="perks">
+          <li>Para tu pareja, tu crush, tus hijos o tus amigos</li>
+          <li>Mensajes sugeridos con IA en la voz del personaje</li>
+          <li>Pagas con QR desde la app de tu banco</li>
+        </ul>
+        <div class="actions start">
+          <a class="btn big" href="#crear">Crear mi invitación</a>
+          <a class="btn alt big" href="#voces">Escuchar las voces</a>
+        </div>
+        <p class="note">Sube el volumen: la invitación habla.</p>
       </div>
-      <label for="recipientPhonetic">¿Cómo se pronuncia? (opcional, escríbelo como suena: "Yésica", "Maicol")</label>
-      <input id="recipientPhonetic" maxlength="40">
-    </section>
-
-    <section class="card">
-      <h2><span class="step">4</span>La función</h2>
-      <label for="movie">Película (opcional)</label><input id="movie" maxlength="80">
-      <div class="row">
-        <div><label for="showAt">Fecha y hora (opcional)</label><input id="showAt" type="datetime-local"></div>
-        <div><label for="cinema">Cine y sala (opcional)</label><input id="cinema" maxlength="80"></div>
+      <div class="marquee" aria-label="Vista previa de la invitación">
+        <div class="lights"></div>
+        <div class="board">
+          <div class="who" id="pWho">Una invitación para</div>
+          <div class="marq" id="pName">Tu persona favorita</div>
+          <div class="msg" id="pMsg">Tu mensaje aparecerá aquí.</div>
+          <div class="when" id="pWhen">Fecha por confirmar</div>
+        </div>
+        <div class="lights"></div>
       </div>
-      <label for="seats">Butacas (opcional)</label><input id="seats" maxlength="40">
-    </section>
-
-    <section class="card">
-      <h2><span class="step">5</span>Tu mensaje</h2>
-      <label for="message">La voz lo leerá tal cual lo escribas</label>
-      <textarea id="message" maxlength="400" required></textarea>
-      <div class="counter"><span id="count">0</span>/400</div>
-      <button type="button" class="btn secondary small" id="preview">▶ Escuchar vista previa</button>
-      <button type="button" class="btn secondary small" id="aiBtn">✨ Generar 7 mensajes con IA</button>
-      <p id="aiStatus" class="muted"></p>
-      <div id="aiList" class="ai-list"></div>
-    </section>
-
-    <section class="card">
-      <h2><span class="step">6</span>Tus datos</h2>
-      <div class="row">
-        <div><label for="email">Correo (te enviamos el enlace)</label><input id="email" type="email" maxlength="120" required></div>
-        <div><label for="whatsapp">WhatsApp (opcional, para que te respondan)</label><input id="whatsapp" inputmode="tel" maxlength="20"></div>
-      </div>
-    </section>
-
-    <section class="card center">
-      <p class="price">Bs <span id="price">--</span></p>
-      <p class="muted">Pago único con QR desde cualquier banco boliviano</p>
-      <div id="errors" class="errors"></div>
-      <button class="btn" type="submit" id="pay">Pagar con QR</button>
-    </section>
-  </form>
-
-  <section id="payment" class="card center hidden">
-    <h2>Escanea el QR desde la app de tu banco</h2>
-    <p class="price">Bs <span id="payAmount"></span></p>
-    <img id="qr" class="qr" alt="Código QR de pago">
-    <p class="muted">Vence en <span id="expires"></span>. Esta página se actualiza sola cuando se confirme el pago.</p>
-    <a id="downloadQr" class="btn secondary small" download="qr-pago.png">Descargar QR</a>
-    <button id="simulate" class="btn secondary small hidden" type="button">Simular pago (prueba)</button>
-    <p id="payStatus" class="muted">Esperando pago…</p>
+    </div>
   </section>
 
-  <section id="done" class="card center hidden">
-    <h2 class="ok">¡Pago recibido! Tu invitación está lista 🎉</h2>
-    <p><a id="link" target="_blank" rel="noopener"></a></p>
-    <a id="share" class="btn wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-    <button id="copy" class="btn secondary" type="button">Copiar enlace</button>
+  <section class="sec" id="ejemplos">
+    <div class="in">
+      <h2>Así llegan las invitaciones</h2>
+      <p class="sub">Toca una para abrirla como la verá quien la recibe. Son ejemplos.</p>
+      <div class="examples" id="examples"></div>
+    </div>
   </section>
-</main>
-<script src="/voice.js"></script>
-<script src="/speech.js"></script>
-<script src="/app.js"></script>
+
+  <section class="sec alt" id="voces">
+    <div class="in">
+      <h2>Escucha las voces</h2>
+      <p class="sub">Al comprar, la voz que elijas lee tu propio mensaje tal cual lo escribas.</p>
+      <div class="voices" id="voices"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="como">
+    <div class="in">
+      <h2>Cómo funciona</h2>
+      <ol class="steps">
+        <li><b>Elige la voz y escribe</b>Responde unas preguntas. Si no sabes qué decir, la IA te propone 7 mensajes.</li>
+        <li><b>Paga con QR</b>Escanéalo desde la app de cualquier banco boliviano.</li>
+        <li><b>Recibe tu enlace</b>Te llega al instante y también a tu correo.</li>
+        <li><b>Lo abre y responde</b>Escucha tu mensaje, ve la cuenta regresiva y toca "Sí, quiero". Te avisamos.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec wiz" id="crear">
+    <div class="in narrow">
+      <h2>Crea tu invitación</h2>
+      <div class="prog"><div id="progBar"></div></div>
+      <p class="note" id="progTxt"></p>
+
+      <form id="form" novalidate>
+        <div class="step" data-step="voz">
+          <h3>¿Qué voz le hablará?</h3>
+          <div class="chars" id="chars"></div>
+        </div>
+
+        <div class="step" data-step="para">
+          <h3>¿Para quién es?</h3>
+          <div class="chips" id="aud"></div>
+        </div>
+
+        <div class="step" data-step="nombres">
+          <h3>¿Cómo se llaman?</h3>
+          <label for="sender">Tu nombre (así firmas)</label><input id="sender" maxlength="40" autocomplete="given-name">
+          <label for="to">Su nombre o apodo</label><input id="to" maxlength="40">
+          <label for="ph">¿Cómo se pronuncia? Opcional: escríbelo como suena (Yésica, Maicol)</label><input id="ph" maxlength="40">
+        </div>
+
+        <div class="step" data-step="fecha">
+          <h3>¿Cuándo es la función?</h3>
+          <label for="when">Fecha y hora</label><input id="when" type="datetime-local">
+          <button type="button" class="btn alt" data-skip="fecha">Todavía no sé cuándo</button>
+        </div>
+
+        <div class="step" data-step="cine">
+          <h3>¿Dónde y qué película?</h3>
+          <label for="movie">Película</label><input id="movie" maxlength="80">
+          <label for="cinema">Cine y sala</label><input id="cinema" maxlength="80">
+          <label for="seats">Butacas</label><input id="seats" maxlength="40">
+          <button type="button" class="btn alt" data-skip="cine">Lo pongo después</button>
+        </div>
+
+        <div class="step" data-step="mensaje">
+          <h3>Tu mensaje</h3>
+          <label for="msg">La voz lo leerá tal cual lo escribas</label>
+          <textarea id="msg" maxlength="400"></textarea>
+          <div class="count"><span id="cnt">0</span>/400</div>
+          <div class="actions start">
+            <button type="button" class="btn" id="aiBtn">Generar 7 mensajes con IA</button>
+            <button type="button" class="btn alt" id="listen">Escuchar</button>
+          </div>
+          <p class="note" id="aiStatus" aria-live="polite"></p>
+          <div class="ailist" id="aiList"></div>
+        </div>
+
+        <div class="step" data-step="fondo">
+          <h3>Imagen de fondo (opcional)</h3>
+          <label for="bg">Una foto tuya o una imagen con licencia. Se verá detrás de la invitación.</label>
+          <input id="bg" type="file" accept="image/jpeg,image/png,image/webp">
+          <button type="button" class="btn alt hidden" id="bgClear">Quitar fondo</button>
+          <p class="note">En la demostración la imagen se queda solo en tu navegador.</p>
+        </div>
+
+        <div class="step" data-step="datos">
+          <h3>¿A dónde te enviamos el enlace?</h3>
+          <label for="email">Tu correo</label><input id="email" type="email" maxlength="120" autocomplete="email">
+          <label for="wa">Tu WhatsApp (opcional, para que te responda con un toque)</label><input id="wa" inputmode="tel" maxlength="20">
+        </div>
+
+        <div class="step" data-step="revisar">
+          <h3>Revisa cómo queda</h3>
+          <div class="review" id="review"></div>
+          <div class="actions start">
+            <button type="button" class="btn alt" id="revListen">Escuchar cómo suena</button>
+            <button type="button" class="btn alt" id="revOpen">Ver la invitación</button>
+          </div>
+          <div class="pricebox">
+            <div><span class="big">Bs <span class="price"></span></span><span class="note">Pago único · lista al instante</span></div>
+            <ul class="trust"><li>QR de cualquier banco boliviano</li><li>Puedes editar todo antes de pagar</li></ul>
+            <button class="btn big full" type="submit" id="payBtn">Pagar con QR</button>
+          </div>
+        </div>
+
+        <p class="err" id="err" role="alert"></p>
+        <div class="nav" id="nav">
+          <button type="button" class="btn alt" id="back">Atrás</button>
+          <button type="button" class="btn" id="next">Siguiente</button>
+        </div>
+      </form>
+
+      <div class="card center hidden" id="pay">
+        <h3>Escanea el QR desde la app de tu banco</h3>
+        <p>Bs <span class="price"></span> · vence en <b id="exp">30:00</b></p>
+        <img class="qr hidden" id="qrImg" alt="Código QR de pago">
+        <div class="qr hidden" id="qrSvg"></div>
+        <p class="note" id="payState">Esperando el pago… esta pantalla se actualiza sola.</p>
+        <div class="actions">
+          <button class="btn hidden" type="button" id="sim">Simular pago (prueba)</button>
+          <button class="btn alt" type="button" id="payBack">Volver</button>
+        </div>
+      </div>
+
+      <div class="card center hidden" id="done">
+        <h3 class="ok">Tu invitación para <span id="doneTo"></span> está lista</h3>
+        <p class="note">Compártela por WhatsApp. Te enviamos el enlace a tu correo.</p>
+        <p class="link" id="doneLink"></p>
+        <div class="actions">
+          <a class="btn wa" id="share" target="_blank" rel="noopener">Mandársela por WhatsApp</a>
+          <button class="btn alt" type="button" id="copy">Copiar enlace</button>
+          <button class="btn alt" type="button" id="doneOpen">Abrir la invitación</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="faq">
+    <div class="in narrow">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿Es una entrada de cine?</summary><p>No. Es un regalo digital para invitar a alguien. Las entradas las compras en el cine.</p></details>
+      <details><summary>¿Cómo pago?</summary><p>Con un QR que escaneas desde la app de tu banco. Apenas se confirma el pago, tu invitación queda lista.</p></details>
+      <details><summary>¿Puedo cambiar el mensaje?</summary><p>Sí, todo lo que quieras antes de pagar. Puedes escucharlo y ver la invitación antes.</p></details>
+      <details><summary>¿Y si todavía no sé la fecha o el cine?</summary><p>No pasa nada: la invitación dice "muy pronto" y "cine por confirmar".</p></details>
+      <details><summary>¿Las voces son de actores famosos?</summary><p>No. Son personajes originales con voces generadas, inspirados en estilos de héroes y villanos.</p></details>
+      <details><summary>¿Cómo sé si dijo que sí?</summary><p>Cuando toca "Sí, quiero" te llega un correo. Si dejaste tu WhatsApp, también puede responderte por ahí.</p></details>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="in">
+      <p>Regalo digital hecho por ti. No es una entrada oficial. Personajes originales; no estamos asociados con ningún estudio de cine ni cadena de cines.</p>
+      <p><a href="#" id="support" class="hidden" target="_blank" rel="noopener">Soporte por WhatsApp</a> <a href="#">Términos</a> · <a href="#">Privacidad</a></p>
+    </div>
+  </footer>
+
+  <div class="sticky" id="sticky">
+    <span>Bs <span class="price"></span></span>
+    <a class="btn" href="#crear">Crear mi invitación</a>
+  </div>
+</div>
+
+<div id="inv" class="inv hidden">
+  <div class="in invin">
+    <div id="intro">
+      <p class="note">Alguien te envió una invitación</p>
+      <h1 id="iHello"></h1>
+      <div class="portal" id="portal"></div>
+      <button class="btn big" type="button" id="iOpen">Abrir invitación (con sonido)</button>
+    </div>
+    <div id="iBody" class="hidden">
+      <p class="note" id="iFrom"></p>
+      <div class="card"><p class="bigmsg" id="iMsg"></p><button class="btn alt sm" type="button" id="iReplay">Escuchar de nuevo</button></div>
+      <div class="card">
+        <h2 id="iMovie">La función</h2>
+        <div class="cd" id="cd"></div>
+        <p id="iWhen" class="note"></p>
+        <p id="iWhere" class="note"></p>
+      </div>
+      <button class="btn big" type="button" id="yes">Sí, quiero</button>
+      <p class="ok hidden" id="yesOk">Respuesta enviada. Ya le avisamos a quien te invitó.</p>
+      <div class="actions"><a class="btn wa hidden" id="reply" target="_blank" rel="noopener">Responder por WhatsApp</a></div>
+      <p><button class="btn alt sm hidden" type="button" id="exit">Volver</button></p>
+    </div>
+    <p id="notfound" class="hidden">Esta invitación no está disponible.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
