@@ -1,0 +1,98 @@
+{
+  "boca": {
+    "nombre": "Boca", "alias": ["boca", "bostero", "xeneize"],
+    "colores": { "principal": "#14286e", "secundario": "#f7c81e" },
+    "camiseta": { "patron": "franja", "base": "#14286e", "detalle": "#f7c81e", "short": "#14286e", "numero": "#ffffff" },
+    "arquero": "Córdoba",
+    "idolos": [
+      { "nombre": "Román", "numero": 10, "pelo": "corto", "colorPelo": "#2a1a12", "piel": "#d9a06f" },
+      { "nombre": "El Titán", "numero": 9, "pelo": "puas", "colorPelo": "#f5dd6b", "piel": "#f0c19a" },
+      { "nombre": "El Diez", "numero": 10, "pelo": "rulos", "colorPelo": "#15100e", "piel": "#d9a06f" },
+      { "nombre": "El Apache", "numero": 11, "pelo": "largo", "colorPelo": "#1d1410", "piel": "#b97a4e" }
+    ]
+  },
+  "river": {
+    "nombre": "River", "alias": ["river", "gallina", "millonario"],
+    "colores": { "principal": "#c4122f", "secundario": "#ffffff" },
+    "camiseta": { "patron": "banda", "base": "#ffffff", "detalle": "#d5152f", "short": "#17171c", "numero": "#17171c" },
+    "arquero": "El Pato",
+    "idolos": [
+      { "nombre": "El Príncipe", "numero": 9, "pelo": "largo", "colorPelo": "#1d1410", "piel": "#e0ac7d" },
+      { "nombre": "El Burrito", "numero": 10, "pelo": "corto", "colorPelo": "#15100e", "piel": "#b97a4e" },
+      { "nombre": "El Matador", "numero": 11, "pelo": "vincha", "colorPelo": "#1d1410", "piel": "#c98d5f" },
+      { "nombre": "El Conejo", "numero": 7, "pelo": "corto", "colorPelo": "#3a2417", "piel": "#e8b88f" }
+    ]
+  },
+  "racing": {
+    "nombre": "Racing", "alias": ["racing", "academia"],
+    "colores": { "principal": "#3d9bdc", "secundario": "#ffffff" },
+    "camiseta": { "patron": "bastones", "base": "#ffffff", "detalle": "#62b5ec", "short": "#15233b", "numero": "#15233b" },
+    "arquero": "El Uno",
+    "idolos": [
+      { "nombre": "El Príncipe", "numero": 22, "pelo": "corto", "colorPelo": "#2a1a12", "piel": "#e8b88f" },
+      { "nombre": "Licha", "numero": 15, "pelo": "vincha", "colorPelo": "#2a1a12", "piel": "#e0ac7d" },
+      { "nombre": "El Chango", "numero": 9, "pelo": "corto", "colorPelo": "#15100e", "piel": "#c98d5f" },
+      { "nombre": "El Mago", "numero": 10, "pelo": "largo", "colorPelo": "#4a2e1b", "piel": "#e8b88f" }
+    ]
+  },
+  "independiente": {
+    "nombre": "Independiente", "alias": ["independiente", "rojo"],
+    "colores": { "principal": "#d0101f", "secundario": "#ffffff" },
+    "camiseta": { "patron": "liso", "base": "#d81426", "detalle": "#ffffff", "short": "#15233b", "numero": "#ffffff" },
+    "arquero": "El Uno",
+    "idolos": [
+      { "nombre": "El Bocha", "numero": 10, "pelo": "pelado", "colorPelo": "#4a2e1b", "piel": "#e8b88f" },
+      { "nombre": "El Kun", "numero": 10, "pelo": "corto", "colorPelo": "#15100e", "piel": "#c98d5f" },
+      { "nombre": "El Rolfi", "numero": 23, "pelo": "largo", "colorPelo": "#2a1a12", "piel": "#e0ac7d" },
+      { "nombre": "El Palomo", "numero": 9, "pelo": "corto", "colorPelo": "#15100e", "piel": "#5d3a24" }
+    ]
+  },
+  "sanlorenzo": {
+    "nombre": "San Lorenzo", "alias": ["san lorenzo", "sanlorenzo", "ciclon", "cuervo"],
+    "colores": { "principal": "#1d3472", "secundario": "#e2223a" },
+    "camiseta": { "patron": "bastones", "base": "#1d3472", "detalle": "#d5152f", "short": "#ffffff", "numero": "#ffffff" },
+    "arquero": "El Cóndor",
+    "idolos": [
+      { "nombre": "El Pipi", "numero": 10, "pelo": "largo", "colorPelo": "#2a1a12", "piel": "#e0ac7d" },
+      { "nombre": "El Beto", "numero": 9, "pelo": "corto", "colorPelo": "#15100e", "piel": "#c98d5f" },
+      { "nombre": "El Nene", "numero": 11, "pelo": "corto", "colorPelo": "#4a2e1b", "piel": "#e8b88f" },
+      { "nombre": "El Gallego", "numero": 8, "pelo": "rulos", "colorPelo": "#4a2e1b", "piel": "#e8b88f" }
+    ]
+  },
+  "argentina": {
+    "nombre": "Argentina", "alias": ["argentina", "seleccion", "arg"],
+    "colores": { "principal": "#3f8fd2", "secundario": "#ffffff" },
+    "camiseta": { "patron": "bastones", "base": "#ffffff", "detalle": "#74bdf0", "short": "#17171c", "numero": "#17171c" },
+    "arquero": "El Dibu",
+    "idolos": [
+      { "nombre": "Leo", "numero": 10, "pelo": "corto", "colorPelo": "#6b4025", "piel": "#e8b88f" },
+      { "nombre": "El Diego", "numero": 10, "pelo": "rulos", "colorPelo": "#15100e", "piel": "#d9a06f" },
+      { "nombre": "El Fideo", "numero": 11, "pelo": "corto", "colorPelo": "#15100e", "piel": "#e0ac7d" },
+      { "nombre": "La Araña", "numero": 9, "pelo": "puas", "colorPelo": "#2a1a12", "piel": "#e0ac7d" }
+    ]
+  },
+  "barcelona": {
+    "nombre": "Barcelona", "alias": ["barcelona", "barca", "cule"],
+    "colores": { "principal": "#1c3f94", "secundario": "#f0bf2b" },
+    "camiseta": { "patron": "bastones", "base": "#1c3f94", "detalle": "#a81845", "short": "#1c3f94", "numero": "#f0bf2b" },
+    "arquero": "Víctor",
+    "idolos": [
+      { "nombre": "Leo", "numero": 10, "pelo": "largo", "colorPelo": "#4a2e1b", "piel": "#e8b88f" },
+      { "nombre": "Dinho", "numero": 10, "pelo": "vincha", "colorPelo": "#15100e", "piel": "#8a5a38" },
+      { "nombre": "Don Andrés", "numero": 8, "pelo": "pelado", "colorPelo": "#4a2e1b", "piel": "#f3cba6" },
+      { "nombre": "Lamine", "numero": 19, "pelo": "rulos", "colorPelo": "#15100e", "piel": "#a06a43" }
+    ]
+  },
+  "realmadrid": {
+    "nombre": "Real Madrid", "alias": ["real madrid", "madrid", "merengue"],
+    "colores": { "principal": "#3b2a86", "secundario": "#f2c94c" },
+    "camiseta": { "patron": "liso", "base": "#ffffff", "detalle": "#d9b44a", "short": "#ffffff", "numero": "#3b2a86" },
+    "arquero": "Íker",
+    "idolos": [
+      { "nombre": "El Bicho", "numero": 7, "pelo": "puas", "colorPelo": "#15100e", "piel": "#e0ac7d" },
+      { "nombre": "Zizou", "numero": 5, "pelo": "pelado", "colorPelo": "#2a1a12", "piel": "#e8b88f" },
+      { "nombre": "El Fenómeno", "numero": 9, "pelo": "pelado", "colorPelo": "#15100e", "piel": "#a06a43" },
+      { "nombre": "Vini", "numero": 7, "pelo": "corto", "colorPelo": "#15100e", "piel": "#5d3a24" }
+    ]
+  }
+}

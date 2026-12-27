@@ -1,0 +1,14 @@
+{
+  "usuario": "",
+  "eulerApiKey": "",
+  "puerto": 3000,
+  "modo": "unico",
+  "equipo": "river",
+  "segundosParaPatear": 12,
+  "segundosParaElegirIdolo": 15,
+  "probabilidadAtajada": 0.35,
+  "monedasIdolo": 10,
+  "monedasTripleTiro": 100,
+  "frases": ["ESCRIBÍ YO Y PATEÁS", "10 ROSAS = ELEGÍS ÍDOLO", "1 ROSA = ADELANTÁS 1 LUGAR"],
+  "palabrasBloqueadas": []
+}

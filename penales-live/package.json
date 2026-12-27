@@ -1,0 +1,17 @@
+{
+  "name": "penales-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego de penales para TikTok LIVE manejado por el chat y los regalos",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.0.0",
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.18.0"
+  }
+}

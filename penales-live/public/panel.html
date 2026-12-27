@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel · Penales LIVE</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#11141f;color:#eef1f8;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px 60px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+h1{grid-column:1/-1;margin:0;font-size:24px}h2{margin:0 0 12px;font-size:17px}
+section{background:#1b2030;border-radius:12px;padding:18px;min-width:0}.ancho{grid-column:1/-1}
+label{display:block;margin:10px 0 4px;color:#aeb7cc;font-size:14px}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #3a435c;background:#11141f;color:inherit;font:inherit}
+button{padding:10px 14px;border:0;border-radius:8px;background:#343e59;color:#fff;font:inherit;cursor:pointer;margin:4px 4px 0 0}
+button:hover{background:#435071}button.si{background:#1c8c46}button.no{background:#9b2338}
+:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+#live{margin:0 0 6px;padding:10px;border-radius:8px;background:#3b2a16;overflow-wrap:anywhere}#live.ok{background:#164a2b}
+ol{margin:0;padding:0;list-style:none}li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0}li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{padding:4px 10px;margin:0}small{color:#aeb7cc}code{background:#11141f;padding:2px 6px;border-radius:5px}
+</style></head><body><main>
+<h1>Penales LIVE</h1>
+<section><h2>Conexión con tu live</h2><p id="live" role="status">Cargando…</p>
+<form id="fc"><label for="usuario">Tu usuario de TikTok</label><input id="usuario" placeholder="@tuusuario" autocomplete="off" required>
+<label for="clave">Clave de Euler Stream (opcional)</label><input id="clave" type="password" autocomplete="off">
+<button class="si">Conectar</button><button type="button" id="desc">Desconectar</button></form>
+<p><small>Primero empezá el live, después conectá. Nunca hace falta tu contraseña de TikTok.</small></p></section>
+<section><h2>Equipos</h2><label for="modo">Modo</label><select id="modo"><option value="unico">Un solo equipo</option><option value="todos">Todos: cada uno escribe su equipo</option></select>
+<label for="equipo">Equipo del live</label><select id="equipo"></select>
+<p><small>Se puede cambiar durante el live. La fila no se pierde.</small></p></section>
+<section><h2>En juego</h2><p id="ahora"></p><button id="pausa"></button><button data-a="saltar">Saltar al que patea</button><button class="no" id="reiniciar">Borrar tablas</button></section>
+<section><h2>Próximos (<span id="n">0</span>)</h2><ol id="cola"></ol></section>
+<section><h2>Reglas</h2><form id="fr">
+<label for="segundosParaPatear">Segundos para patear</label><input id="segundosParaPatear" type="number" min="5" max="60">
+<label for="segundosParaElegirIdolo">Segundos para elegir ídolo</label><input id="segundosParaElegirIdolo" type="number" min="5" max="60">
+<label for="ataja">Penales que ataja el arquero (%)</label><input id="ataja" type="number" min="0" max="100">
+<label for="monedasIdolo">Monedas para elegir ídolo</label><input id="monedasIdolo" type="number" min="1">
+<label for="monedasTripleTiro">Monedas para ídolo + 3 tiros</label><input id="monedasTripleTiro" type="number" min="1">
+<label for="frases">Frases del cartel (una por línea)</label><textarea id="frases" rows="4"></textarea>
+<label for="palabrasBloqueadas">Palabras bloqueadas en nombres (una por línea)</label><textarea id="palabrasBloqueadas" rows="3"></textarea>
+<button class="si">Guardar reglas</button> <small id="ok" role="status"></small></form></section>
+<section><h2>Probar sin estar en vivo</h2>
+<button data-p="yo">Alguien se anota</button><button data-p="rosa">5 rosas</button><button data-p="idolo">Regalo de ídolo</button><button data-p="triple">Regalo de 3 tiros</button><button data-p="seguidor">Nuevo seguidor</button>
+<label>Responde el que patea</label><button data-p="izquierda">Izquierda</button><button data-p="medio">Medio</button><button data-p="derecha">Derecha</button>
+<label>Elige ídolo</label><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button>
+<p><small>Antes de salir en vivo usá «Borrar tablas» para sacar los datos de prueba.</small></p></section>
+</main><script>
+const $=id=>document.getElementById(id);let ws,foto,cargado=false;
+const mandar=o=>ws?.readyState===1&&ws.send(JSON.stringify(o));
+const NUM=['segundosParaPatear','segundosParaElegirIdolo','monedasIdolo','monedasTripleTiro'],LIS=['frases','palabrasBloqueadas'];
+function conectar(){ws=new WebSocket('ws://'+location.host);
+ws.onclose=()=>{$('live').textContent='El programa está cerrado. Abrilo de nuevo.';$('live').className='';setTimeout(conectar,1500)};
+ws.onmessage=({data})=>{const m=JSON.parse(data);
+if(m.tipo==='equipos')$('equipo').replaceChildren(...Object.entries(m.equipos).map(([k,e])=>new Option(e.nombre,k)));
+if(m.tipo==='ajustes'){$('live').textContent=m.live.texto;$('live').className=m.live.conectado?'ok':'';const c=m.config;$('modo').value=c.modo;$('equipo').value=c.equipo;
+$('clave').placeholder=m.tieneClave?'Ya guardada':'';
+if(!cargado){cargado=true;$('usuario').value=c.usuario;for(const k of NUM)$(k).value=c[k];for(const k of LIS)$(k).value=c[k].join('\n');$('ataja').value=Math.round(c.probabilidadAtajada*100)}}
+if(m.tipo==='foto'){foto=m.foto;const p=foto.pateador;$('ahora').textContent=p?`@${p.nombre} (${{entrada:'entrando',eligiendo:'eligiendo ídolo',apuntando:'eligiendo lado',tiro:'pateando',salida:'no contestó'}[foto.fase]})`:'Esperando que alguien se anote';
+$('pausa').textContent=foto.pausado?'Seguir':'Pausar';$('n').textContent=foto.enCola;
+$('cola').replaceChildren(...foto.proximos.map(j=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=(j.vip?'⭐ ':'')+j.nombre;b.textContent='Quitar';b.setAttribute('aria-label','Quitar a '+j.nombre);b.onclick=()=>mandar({accion:'quitar',id:j.id});li.append(s,b);return li}))}}}
+$('fc').onsubmit=e=>{e.preventDefault();mandar({accion:'conectar',usuario:$('usuario').value,clave:$('clave').value});$('clave').value=''};
+$('desc').onclick=()=>mandar({accion:'desconectar'});
+$('modo').onchange=()=>mandar({accion:'ajustar',cambios:{modo:$('modo').value}});
+$('equipo').onchange=()=>mandar({accion:'ajustar',cambios:{equipo:$('equipo').value}});
+$('pausa').onclick=()=>mandar({accion:'pausar',si:!foto?.pausado});
+$('reiniciar').onclick=()=>confirm('¿Borrar donadores y goleadores?')&&mandar({accion:'reiniciar'});
+$('fr').onsubmit=e=>{e.preventDefault();const c={probabilidadAtajada:$('ataja').value/100};for(const k of NUM)c[k]=$(k).value;for(const k of LIS)c[k]=$(k).value.split('\n');mandar({accion:'ajustar',cambios:c});$('ok').textContent='Guardado';setTimeout(()=>$('ok').textContent='',2000)};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mandar({accion:b.dataset.a}));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>mandar({accion:'prueba',que:b.dataset.p}));
+conectar();
+</script></body></html>
